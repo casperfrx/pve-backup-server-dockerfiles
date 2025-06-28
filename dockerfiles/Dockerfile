@@ -1,5 +1,6 @@
 ARG ARCH=
-FROM ${ARCH}debian:bookworm AS toolchain
+
+FROM debian:12-slim AS toolchain
 
 RUN apt-get -y update && \
   apt-get -y install \
@@ -24,7 +25,7 @@ RUN /usr/bin/rustc --version
 RUN git config --global user.email "docker@compile.dev" && \
   git config --global user.name "Docker Compile"
 
-FROM toolchain as builder
+FROM toolchain AS builder
 
 # Clone all sources
 ADD /scripts/ /scripts/
@@ -83,7 +84,7 @@ RUN mkdir -p /deb && \
 
 #=================================
 
-FROM ${ARCH}debian:bookworm
+FROM debian:12-slim
 COPY --from=builder /deb/ /deb/
 RUN mkdir -p /deb/static && \
   mv /deb/proxmox-backup-client-static*.deb /deb/static/
